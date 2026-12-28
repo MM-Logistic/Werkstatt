@@ -124,13 +124,26 @@ tr.low td:first-child{box-shadow:inset 4px 0 var(--red)}
 .day{display:flex;gap:6px;align-items:center}.day input{width:auto}
 .grp{margin:18px 0 8px;font-size:20px}
 .ord{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 14px;margin-bottom:8px}
+.clock{padding:16px;margin-bottom:14px;display:grid;gap:10px}
+.clock .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.clock .big1{min-height:56px;font-size:18px;flex:1 1 200px}
+.clock input[type=time]{width:auto;min-width:120px}
+.warn{background:var(--redbg);color:var(--red);border-radius:8px;padding:8px 12px;font-weight:600}
+.board{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.col{scroll-snap-align:start;background:light-dark(#dedbd5,#17191b);border-radius:10px;padding:10px;min-height:200px}
+.col h3{font-size:18px;margin:2px 4px 10px;display:flex;justify-content:space-between}
+.kc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer;display:grid;gap:6px}
+.kc .plate{font-size:18px}.kc .plate b{padding:3px 7px 2px}
+.ws{display:inline-block;font:700 15px/1 "Barlow Condensed",sans-serif;background:#2b4b8f;color:#fff;border-radius:6px;padding:6px 9px;white-space:nowrap}
+.att{width:100%}.att td input{min-height:38px;padding:4px 6px;width:auto}.att td select{min-height:38px;padding:4px 6px;width:auto}
+@media(max-width:900px){.board{grid-template-columns:repeat(4,minmax(78vw,1fr))}}
 .big{display:grid;gap:12px;max-width:640px}
 .big .seg{display:flex;flex-wrap:wrap;gap:8px}.big .seg label{flex:1 1 140px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel);font-weight:600;cursor:pointer}
 .big .seg input{width:22px;min-height:22px}
 .big .seg label:has(input:checked){border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.sub{display:none}.who{gap:6px}.who input{flex:1 1 90px}#out{padding:0 10px;font-size:14px}.lang button{min-width:40px;padding:0 8px}.fields{grid-template-columns:minmax(0,1fr)}.who{width:100%}.who input{flex:1}.job{grid-template-columns:minmax(0,1fr) auto}.job .d{grid-column:1/-1}
+@media(max-width:600px){.sub{display:none}.who{gap:6px}.who input{flex:1 1 160px;min-width:160px}#out{padding:0 10px;font-size:14px}.lang button{min-width:40px;padding:0 8px}.fields{grid-template-columns:minmax(0,1fr)}.who{width:100%}.who input{flex:1}.job{grid-template-columns:minmax(0,1fr) auto}.job .d{grid-column:1/-1}
 table{font-size:15px;border:0;background:none}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}tr.low{box-shadow:inset 4px 0 var(--red)}tr.low td:first-child{box-shadow:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -166,7 +179,7 @@ const L=(tr,de)=>LANG==='de'?de:tr;
 const DV={'Bağlantı elemanı':'Schrauben & Muttern','Pul / rondela':'Scheiben & Ringe','Filtre':'Filter','Fren':'Bremse','Yağ & sıvı':'Öl & Flüssigkeiten','Kimyasal / sprey':'Chemie / Spray','Aşındırıcı / disk':'Trenn- & Schleifscheiben','Elektrik':'Elektrik','Lastik':'Reifen','Kayış / hortum':'Riemen / Schläuche','Diğer':'Sonstiges',
  'adet':'Stk.','kutu':'Packung','litre':'Liter','kg':'kg','metre':'Meter','set':'Satz',
  'Würth rafı 1':'Würth-Regal 1','Würth rafı 2':'Würth-Regal 2','Würth rafı 3':'Würth-Regal 3','Filtre rafı':'Filterregal','Fren rafı':'Bremsenregal','Yağ deposu':'Öllager','Kimyasal rafı':'Chemieregal','Tezgah':'Werkbank','Konteyner':'Container',
- 'Periyodik bakım':'Inspektion / Wartung','Yağ değişimi':'Ölwechsel','Lastik değişimi':'Reifenwechsel','Kavrama / şanzıman':'Kupplung / Getriebe','Motor':'Motor','Süspansiyon / direksiyon':'Fahrwerk / Lenkung','Egzoz / AdBlue':'Abgas / AdBlue','TÜV / SP hazırlık':'HU / SP Vorbereitung','Kasa / LBW':'Aufbau / Ladebordwand','Arıza / diğer':'Störung / Sonstiges',
+ 'Periyodik bakım':'Inspektion / Wartung','Yağ değişimi':'Ölwechsel','Lastik değişimi':'Reifenwechsel','Kavrama / şanzıman':'Kupplung / Getriebe','Motor':'Motor','Süspansiyon / direksiyon':'Fahrwerk / Lenkung','Egzoz / AdBlue':'Abgas / AdBlue','TÜV / SP hazırlık':'HU / SP Vorbereitung','Kasa / LBW':'Aufbau / Ladebordwand','Arıza / diğer':'Störung / Sonstiges','Atölye / diğer görev':'Werkstatt / sonstige Aufgabe','İzinli':'Urlaub','Hasta':'Krank','Serbest':'Frei',
  'Yeni iş emri':'Neuer Auftrag','Açık':'In Arbeit','Parça bekleniyor':'Wartet auf Teile','Tamamlandı':'Erledigt','Normal':'Normal','Acil':'Dringend',
  'Ön sol':'Vorne links','Ön sağ':'Vorne rechts','Arka sol dış':'Hinten links außen','Arka sol iç':'Hinten links innen','Arka sağ iç':'Hinten rechts innen','Arka sağ dış':'Hinten rechts außen','Yedek':'Reserverad',
  'buero':'Büro','mechaniker':'Mechaniker','fahrer':'Fahrer','Tümü':'Alle','Azalanlar':'Niedriger Bestand','Aktif':'Aktiv','Bana atanan':'Mir zugewiesen',
@@ -178,7 +191,7 @@ const langBtns=()=>['de','tr'].map(l=>`<button type="button" data-lang="${l}" ar
 const CATS=['Bağlantı elemanı','Pul / rondela','Filtre','Fren','Yağ & sıvı','Kimyasal / sprey','Aşındırıcı / disk','Elektrik','Lastik','Kayış / hortum','Diğer'];
 const UNITS=['adet','kutu','litre','kg','metre','set'];
 const LOCS=['Würth rafı 1','Würth rafı 2','Würth rafı 3','Filtre rafı','Fren rafı','Yağ deposu','Kimyasal rafı','Tezgah','Konteyner'];
-const TYPES=['Periyodik bakım','Yağ değişimi','Lastik değişimi','Fren','Kavrama / şanzıman','Motor','Elektrik','Süspansiyon / direksiyon','Egzoz / AdBlue','TÜV / SP hazırlık','Kasa / LBW','Arıza / diğer'];
+const TYPES=['Periyodik bakım','Yağ değişimi','Lastik değişimi','Fren','Kavrama / şanzıman','Motor','Elektrik','Süspansiyon / direksiyon','Egzoz / AdBlue','TÜV / SP hazırlık','Kasa / LBW','Arıza / diğer','Atölye / diğer görev'];
 const STAT=['Yeni iş emri','Açık','Parça bekleniyor','Tamamlandı'];const PRIO=['Normal','Acil'];const NEW='Yeni iş emri',DONE='Tamamlandı';
 const TIRES=['Ön sol','Ön sağ','Arka sol dış','Arka sol iç','Arka sağ iç','Arka sağ dış','Yedek'];
 const TONS=['7,5 t','12 t','12,5 t','13,5 t','15 t','16 t','18 t','Diğer'];
@@ -188,7 +201,7 @@ const F={
  parts:[['name','Parça adı','Bezeichnung','text',1],['cat','Kategori','Kategorie','select',0,CATS],['no','Artikel / parça no','Artikel- / Teilenummer'],['brand','Marka','Hersteller'],['loc','Konum / raf','Lagerort / Regal','text',0,0,'locs'],['unit','Birim','Einheit','select',0,UNITS],['qty','Miktar','Menge','number'],['min','Min. stok (uyarı)','Mindestbestand (Warnung)','number'],['price','Birim fiyat €','Stückpreis €','number'],['fit','Uyduğu araçlar','Passend für Fahrzeuge'],['note','Not','Notiz','textarea']],
  vehicles:[['plate','Plaka','Kennzeichen','text',1],['ton','Tonaj (zGG)','Tonnage (zGG)','select',0,TONS],['make','Marka','Marke'],['model','Model','Modell'],['vin','Şasi no (FIN)','Fahrgestellnummer (FIN)'],['ez','İlk tescil (EZ)','Erstzulassung (EZ)','date'],['tires','Lastik ebadı','Reifengröße'],['body','Kasa / LBW','Aufbau / LBW'],['year','Yıl','Baujahr','number'],['km','Güncel km','Aktueller km-Stand','number'],['owner','Müşteri / firma','Kunde / Firma'],['phone','Telefon','Telefon'],['hu','TÜV (HU) tarihi','HU (TÜV) fällig','date'],['sp','SP tarihi','SP fällig','date'],['nextDate','Sonraki bakım tarihi','Nächste Wartung (Datum)','date'],['nextKm','Sonraki bakım km','Nächste Wartung (km)','number'],['note','Not','Notiz','textarea']]
 };
-const S={parts:[],vehicles:[],jobs:[]};let db=null,onSave=null,onDel=null,reopen=null;
+const S={parts:[],vehicles:[],jobs:[],attendance:[],staff:[]};const ABS=['İzinli','Hasta','Serbest'];let db=null,onSave=null,onDel=null,reopen=null;
 const ui={cat:'Tümü',q:'',vq:'',jq:'',js:'Aktif',day:null};
 const PEND={};const PH={};
 const $=s=>document.querySelector(s);
@@ -202,12 +215,37 @@ const low=p=>p.min!=null&&p.min!==''&&(+p.qty||0)<=+p.min;
 const veh=id=>S.vehicles.find(v=>v.id===id);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}}};
-let ROLE=ls.get('role')||'';$('#mech').value=ls.get('mech')||'';
+let ROLE=ls.get('role')||'';const NK=()=>'name_'+(ROLE||'x');const loadName=()=>{$('#mech').value=ls.get(NK())||''};loadName();
 const me=()=>$('#mech').value.trim(),role=()=>ROLE,isB=()=>ROLE==='buero',isM=()=>ROLE==='mechaniker',isF=()=>ROLE==='fahrer',canEdit=()=>isB()||isM();
-$('#mech').addEventListener('change',e=>{ls.set('mech',e.target.value.trim());const r=document.querySelector('#mf input[name=reporter]');if(r&&!r.value)r.value=e.target.value.trim();setTimeout(render,350)});
+$('#mech').addEventListener('change',e=>{ls.set(NK(),e.target.value.trim());const r=document.querySelector('#mf input[name=reporter]');if(r&&!r.value)r.value=e.target.value.trim();setTimeout(render,350)});
 const stc=s=>s===DONE?'t-ok':s==='Açık'?'t-amb':'t-red';
 const mine=j=>!j.assign||!me()||j.assign.toLowerCase()===me().toLowerCase();
-const plate=v=>`<span class="plate"><i>D</i><b>${esc(v?.plate||'?')}</b></span>`;
+const plate=v=>v?`<span class="plate"><i>D</i><b>${esc(v.plate||'?')}</b></span>`:`<span class="ws">${L('Atölye','Werkstatt')}</span>`;
+const hm=()=>new Date().toTimeString().slice(0,5);
+const tmin=t=>{if(!t)return null;const[a,b]=t.split(':').map(Number);return a*60+b};
+const dur=(a,b)=>{const x=tmin(a),y=tmin(b);if(x==null||y==null)return null;let d=y-x;if(d<0)d+=1440;return Math.round(d/6)/10};
+const nk=n=>(n||'').trim().toLowerCase();
+const attId=(d,n)=>d+'_'+nk(n).replace(/[^a-z0-9äöüßçğış]+/g,'-');
+const att=(d,n)=>S.attendance.find(a=>a.date===d&&nk(a.name)===nk(n));
+const workday=d=>{const w=new Date(d+'T12:00').getDay();return w>=1&&w<=5};
+const addDays=(d,k)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+k);return iso(x)};
+async function saveAtt(d,n,patch){const id=attId(d,n),cur=S.attendance.find(a=>a.id===id)||{date:d,name:n};const{id:_,...rest}=cur;await db.collection('attendance').doc(id).set({...rest,...patch,date:d,name:rest.name||n,updatedAt:Date.now()})}
+function warnings(){const out=[],t=today(),now=tmin(hm());const staff=S.staff.filter(s=>s.active!==false&&s.name);
+ for(const s of staff){const st=s.start||'07:30',en=s.end||'16:30';
+  if(workday(t)){const r=att(t,s.name);if(!r?.absent){if(!r?.in&&now>tmin(st)+30)out.push({n:s.name,d:t,txt:L(`bugün işe geliş saati girilmedi (beklenen ${st})`,`heute kein Arbeitsbeginn eingetragen (Soll ${st})`)});
+   else if(r?.in&&!r?.out&&now>tmin(en)+60)out.push({n:s.name,d:t,txt:L(`bugün çıkış saati girilmedi (beklenen ${en})`,`heute kein Feierabend eingetragen (Soll ${en})`)})}}
+  for(let k=1;k<=7;k++){const d=addDays(t,-k);if(!workday(d))continue;const r=att(d,s.name);if(r?.absent)continue;
+   if(!r||!r.in)out.push({n:s.name,d,txt:L(`${fd(d)}: geliş saati yok`,`${fd(d)}: kein Arbeitsbeginn`)});else if(!r.out)out.push({n:s.name,d,txt:L(`${fd(d)}: çıkış saati yok`,`${fd(d)}: kein Feierabend`)})}}
+ return out}
+function clockCard(){if(!me())return `<section class="card clock"><div class="warn">${L('Mesai saatini girmek için üstte adını yaz.','Bitte oben deinen Namen eintragen, um die Arbeitszeit zu erfassen.')}</div></section>`;
+ const t=today(),r=att(t,me());const miss=[];for(let k=1;k<=7;k++){const d=addDays(t,-k);const x=att(d,me());if(x&&x.in&&!x.out&&!x.absent)miss.push(d)}
+ return `<section class="card clock"><h3 style="margin:0;font-size:22px">${L('Bugünkü mesai','Arbeitszeit heute')} <span class="meta">${fd(t)}</span></h3>
+ ${r?.absent?`<p class="meta">${esc(tv(r.absent))}</p>`:!r?.in?`<div class="row"><button type="button" class="p big1" data-act="clockIn">${L(`İşe geldim — ${hm()}`,`Arbeitsbeginn — ${hm()}`)}</button></div>`:
+ `<div class="row"><label class="f"><span>${L('Geliş','Kommen')}</span><input type="time" value="${esc(r.in)}" data-att="in" data-d="${t}"></label>${r.out?`<label class="f"><span>${L('Çıkış','Gehen')}</span><input type="time" value="${esc(r.out)}" data-att="out" data-d="${t}"></label><span class="tag t-ok">${nf(dur(r.in,r.out))} ${L('saat','Std.')}</span>`:`<button type="button" class="p big1" data-act="clockOut">${L(`İşten çıkıyorum — ${hm()}`,`Feierabend — ${hm()}`)}</button>`}</div>`}
+ ${miss.map(d=>`<div class="warn row">${L(`${fd(d)} çıkış saati eksik:`,`Feierabend am ${fd(d)} fehlt:`)} <input type="time" data-att="out" data-d="${d}" aria-label="${L('Çıkış','Gehen')}"></div>`).join('')}</section>`}
+const kcard=j=>{const nx=j.status===NEW?`<button type="button" class="sm p" data-act="take" data-id="${j.id}">${L('Üstlen →','Übernehmen →')}</button>`:j.status==='Açık'?`<button type="button" class="sm" data-act="mvWait" data-id="${j.id}">${L('Parça bekliyor','Teile fehlen')}</button><button type="button" class="sm p" data-act="finish" data-id="${j.id}">${L('Bitti →','Fertig →')}</button>`:j.status==='Parça bekleniyor'?`<button type="button" class="sm p" data-act="mvGo" data-id="${j.id}">${L('Devam →','Weiter →')}</button>`:'';
+ return `<div class="kc" data-act="editJob" data-id="${j.id}"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${plate(veh(j.veh))}${j.prio==='Acil'?urgent():''}${srcTag(j)}</div><b>${esc(tv(j.type))}</b><span class="meta">${esc((j.desc||j.work||'').slice(0,90))}</span><span class="meta">${[j.mech||j.assign,j.start?(j.start+(j.end?'–'+j.end:'')):''].filter(Boolean).map(esc).join(' · ')}</span>${canEdit()&&nx?`<div class="qa">${nx}</div>`:''}</div>`};
+
 const urgent=()=>`<span class="tag t-red">${L('ACİL','DRINGEND')}</span>`;
 const srcTag=j=>j.source==='fahrer'?`<span class="src fahrer">${tv('fahrer')}${j.reporter?': '+esc(j.reporter):''}</span>`:(j.source==='buero'||(j.from&&!j.source))?`<span class="src">${tv('buero')}</span>`:'';
 const doneDay=j=>j.doneDate||j.date;
@@ -250,10 +288,10 @@ function applyStatic(){document.documentElement.lang=LANG;
 
 /* ---------- görünümler / Ansichten ---------- */
 const VIEWS=()=>isF()?{melden:L('Arıza bildir','Mangel melden'),meine:L('Bildirimlerim','Meine Meldungen')}
- :isM()?{isler:L('İşler','Aufträge'),bericht:L('Günlük rapor','Tagesbericht'),araclar:L('Araçlar','Fahrzeuge'),envanter:L('Envanter','Lager')}
- :{ozet:L('Özet','Übersicht'),isler:L('İşler','Aufträge'),bestell:L('Siparişler','Bestellungen'),bericht:L('Günlük rapor','Tagesbericht'),araclar:L('Araçlar','Fahrzeuge'),envanter:L('Envanter','Lager')};
+ :isM()?{isler:L('İşler','Aufträge'),board:L('Pano','Board'),bericht:L('Günlük rapor','Tagesbericht'),araclar:L('Araçlar','Fahrzeuge'),envanter:L('Envanter','Lager')}
+ :{ozet:L('Özet','Übersicht'),isler:L('İşler','Aufträge'),board:L('Pano','Board'),bestell:L('Siparişler','Bestellungen'),bericht:L('Günlük rapor','Tagesbericht'),araclar:L('Araçlar','Fahrzeuge'),envanter:L('Envanter','Lager')};
 const toOrder=()=>S.jobs.flatMap(j=>(j.needed||[]).map((n,i)=>({j,n,i}))).filter(x=>!x.n.ordered);
-function nav(){const v=VIEWS();const cnt={isler:S.jobs.filter(j=>j.status===NEW).length,ozet:0,bestell:toOrder().length,envanter:S.parts.filter(low).length,meine:0};
+function nav(){const v=VIEWS();const cnt={isler:S.jobs.filter(j=>j.status===NEW).length,ozet:isB()?warnings().length:0,bestell:toOrder().length,envanter:S.parts.filter(low).length,meine:0};
  $('#tabs').innerHTML=Object.entries(v).map(([k,l])=>`<a href="#${k}" ${k===tab()?'aria-current="page"':''}>${l}${cnt[k]?`<span class="c">${cnt[k]}</span>`:''}</a>`).join('')}
 const tab=()=>{const v=VIEWS(),h=location.hash.slice(1);return v[h]?h:Object.keys(v)[0]};
 function render(){if(!ROLE)return;nav();const a=document.activeElement,id=a?.id,pos=a?.selectionStart;
@@ -265,7 +303,8 @@ const R={
 ozet(){const nw=S.jobs.filter(j=>j.status===NEW).sort((a,b)=>(b.prio==='Acil')-(a.prio==='Acil')||(b.date||'').localeCompare(a.date||''));
  const wip=S.jobs.filter(j=>j.status==='Açık'),wait=S.jobs.filter(j=>j.status==='Parça bekleniyor'),dt=S.jobs.filter(j=>j.status===DONE&&doneDay(j)===today());
  const due=S.vehicles.flatMap(v=>dues(v).filter(d=>d.n<=30).map(d=>({v,d}))).sort((a,b)=>a.d.n-b.d.n);const to=toOrder();
- return `<div class="stats"><a class="card stat" href="#isler" style="color:inherit;text-decoration:none"><div class="num" style="${nw.length?'color:var(--red)':''}">${nw.length}</div><span>${L('Yeni bildirim / iş emri','Neue Meldungen / Aufträge')}</span></a><div class="card stat"><div class="num">${wip.length}</div><span>${L('Yapılıyor','In Arbeit')}</span></div><a class="card stat" href="#bestell" style="color:inherit;text-decoration:none"><div class="num" style="${to.length?'color:var(--red)':''}">${to.length}</div><span>${L('Sipariş edilecek','Zu bestellen')}</span></a><a class="card stat" href="#bericht" style="color:inherit;text-decoration:none"><div class="num">${dt.length}</div><span>${L('Bugün tamamlanan','Heute erledigt')}</span></a></div>
+ const W=warnings();const wbox=`<section class="card box" style="margin-bottom:14px;${W.length?'border:2px solid var(--red)':''}"><h3>${L('Mesai uyarıları','Hinweise Arbeitszeit')}</h3>${!S.staff.length?`<p class="meta">${L('Uyarıların çalışması için Günlük rapor → “Çalışanlar” bölümünden mekanikleri ve mesai saatlerini girin.','Damit Hinweise erscheinen: unter Tagesbericht → „Mitarbeiter“ die Mechaniker mit Soll-Arbeitszeit anlegen.')}</p>`:W.length?W.map(w=>`<div class="li" data-act="gotoDay" data-id="${w.d}"><span><b>${esc(w.n)}</b> — ${w.txt}</span><span class="tag t-red">!</span></div>`).join(''):`<p class="empty">${L('Her şey tamam.','Alles eingetragen.')}</p>`}</section>`;
+ return wbox+`<div class="stats"><a class="card stat" href="#isler" style="color:inherit;text-decoration:none"><div class="num" style="${nw.length?'color:var(--red)':''}">${nw.length}</div><span>${L('Yeni bildirim / iş emri','Neue Meldungen / Aufträge')}</span></a><div class="card stat"><div class="num">${wip.length}</div><span>${L('Yapılıyor','In Arbeit')}</span></div><a class="card stat" href="#bestell" style="color:inherit;text-decoration:none"><div class="num" style="${to.length?'color:var(--red)':''}">${to.length}</div><span>${L('Sipariş edilecek','Zu bestellen')}</span></a><a class="card stat" href="#bericht" style="color:inherit;text-decoration:none"><div class="num">${dt.length}</div><span>${L('Bugün tamamlanan','Heute erledigt')}</span></a></div>
  <section class="card box" style="margin-bottom:14px;${nw.length?'border:2px solid var(--red)':''}"><h3>${L('Yeni bildirimler ve iş emirleri','Neue Meldungen & Aufträge')}</h3>${li(nw,jobLine,L('Yeni bildirim yok.','Keine neuen Meldungen.'))}<p><button class="p" data-act="newJob">${L('+ Mekaniğe iş emri gönder','+ Auftrag an Mechaniker')}</button></p></section>
  <div class="grid2">
  <section class="card box"><h3>${L('Yapılıyor','In Arbeit')}</h3>${li(wip,jobLine,L('Şu an yapılan iş yok.','Nichts in Arbeit.'))}</section>
@@ -275,13 +314,17 @@ ozet(){const nw=S.jobs.filter(j=>j.status===NEW).sort((a,b)=>(b.prio==='Acil')-(
  </div>`},
 isler(){const q=ui.jq.toLowerCase();const chips=['Aktif',...(isM()?['Bana atanan']:[]),...STAT,'Tümü'];if(!chips.includes(ui.js))ui.js='Aktif';
  const list=S.jobs.filter(j=>(ui.js==='Tümü'||(ui.js==='Aktif'?j.status!==DONE:ui.js==='Bana atanan'?(j.status!==DONE&&mine(j)):j.status===ui.js))&&(!q||[veh(j.veh)?.plate,j.type,tv(j.type),j.desc,j.mech,j.reporter,j.tires?.join(' ')].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.status===NEW)-(a.status===NEW)||(b.prio==='Acil')-(a.prio==='Acil')||(b.date||'').localeCompare(a.date||''));
- return `<div class="bar"><h2>${L('İşler','Aufträge')}</h2><input type="search" id="jq" placeholder="${L('Ara: plaka, iş, kişi…','Suche: Kennzeichen, Arbeit, Person…')}" value="${esc(ui.jq)}"><button class="p" data-act="newJob">${isB()?L('+ İş emri gönder','+ Auftrag senden'):L('+ Yeni iş','+ Neuer Auftrag')}</button></div>
+ return (isM()?clockCard():'')+`<div class="bar"><h2>${L('İşler','Aufträge')}</h2><input type="search" id="jq" placeholder="${L('Ara: plaka, iş, kişi…','Suche: Kennzeichen, Arbeit, Person…')}" value="${esc(ui.jq)}"><button class="p" data-act="newJob">${isB()?L('+ İş emri gönder','+ Auftrag senden'):L('+ Yeni iş','+ Neuer Auftrag')}</button></div>
  <div class="chips">${chips.map(c=>`<button data-act="js" data-id="${c}" aria-pressed="${ui.js===c}">${esc(tv(c))}</button>`).join('')}</div>
  ${list.length?list.map(jobRow).join(''):`<p class="empty">${S.jobs.length?L('Bu filtrede iş yok.','Keine Aufträge für diesen Filter.'):L('Henüz iş yok.','Noch keine Aufträge.')}</p>`}`},
+board(){const t=today();const cols=[[NEW,S.jobs.filter(j=>j.status===NEW)],['Açık',S.jobs.filter(j=>j.status==='Açık')],['Parça bekleniyor',S.jobs.filter(j=>j.status==='Parça bekleniyor')],[DONE,S.jobs.filter(j=>j.status===DONE&&doneDay(j)>=addDays(t,-2))]];
+ const srt=a=>a.sort((x,y)=>(y.prio==='Acil')-(x.prio==='Acil')||(y.updatedAt||0)-(x.updatedAt||0));
+ return `<div class="bar"><h2>${L('Pano','Board')}</h2><button class="p" data-act="newTask">${L('+ Görev','+ Aufgabe')}</button><button data-act="newJob">${L('+ Araç işi','+ Fahrzeugauftrag')}</button></div>
+ <div class="board">${cols.map(([st,a])=>`<div class="col"><h3>${esc(tv(st))}${st===DONE?` <span class="meta">${L('(son 3 gün)','(3 Tage)')}</span>`:''}<span class="c tag">${a.length}</span></h3>${srt(a).map(kcard).join('')||`<p class="empty">—</p>`}</div>`).join('')}</div>`},
 bestell(){const to=toOrder().sort((a,b)=>(b.j.prio==='Acil')-(a.j.prio==='Acil')||(a.j.date||'').localeCompare(b.j.date||''));
  const done=S.jobs.flatMap(j=>(j.needed||[]).map((n,i)=>({j,n,i}))).filter(x=>x.n.ordered).sort((a,b)=>(b.n.orderedAt||'').localeCompare(a.n.orderedAt||'')).slice(0,30);
  const lw=S.parts.filter(low);
- const row=({j,n,i},act)=>`<div class="card ord"><div><b>${esc(n.name)}</b> <span class="meta">× ${nf(n.qty)}</span><br><span class="meta">${esc(veh(j.veh)?.plate||'?')} · ${esc(tv(j.type))} · ${fd(j.date)}${j.mech?' · '+esc(j.mech):''}${n.orderedAt?' · '+L('sipariş','bestellt')+' '+fd(n.orderedAt):''}</span></div>${act?`<button type="button" class="p" data-act="ordered" data-id="${j.id}" data-i="${i}">${L('Sipariş edildi','Bestellt')}</button>`:`<button type="button" data-act="unorder" data-id="${j.id}" data-i="${i}">${L('Geri al','Zurück')}</button>`}</div>`;
+ const row=({j,n,i},act)=>`<div class="card ord"><div><b>${esc(n.name)}</b> <span class="meta">× ${nf(n.qty)}</span><br><span class="meta">${esc(veh(j.veh)?.plate||L('Atölye','Werkstatt'))} · ${esc(tv(j.type))} · ${fd(j.date)}${j.mech?' · '+esc(j.mech):''}${n.orderedAt?' · '+L('sipariş','bestellt')+' '+fd(n.orderedAt):''}</span></div>${act?`<button type="button" class="p" data-act="ordered" data-id="${j.id}" data-i="${i}">${L('Sipariş edildi','Bestellt')}</button>`:`<button type="button" data-act="unorder" data-id="${j.id}" data-i="${i}">${L('Geri al','Zurück')}</button>`}</div>`;
  return `<div class="bar"><h2>${L('Siparişler','Bestellungen')}</h2></div>
  <h3 class="grp">${L('Mekaniğin istediği parçalar','Vom Mechaniker angeforderte Teile')} (${to.length})</h3>${to.length?to.map(x=>row(x,1)).join(''):`<p class="empty">${L('Sipariş edilecek parça yok.','Nichts zu bestellen.')}</p>`}
  <h3 class="grp">${L('Depoda azalanlar','Niedriger Lagerbestand')} (${lw.length})</h3>${lw.length?lw.map(p=>`<div class="card ord" data-act="editPart" data-id="${p.id}" style="cursor:pointer"><div><b>${esc(p.name)}</b><br><span class="meta">${esc(p.no||'')} · ${esc(tv(p.loc))}</span></div><span class="tag t-red">${nf(p.qty)} / min ${nf(p.min)}</span></div>`).join(''):`<p class="empty">${L('Min. stok altında parça yok.','Kein Artikel unter Mindestbestand.')}</p>`}
@@ -289,8 +332,12 @@ bestell(){const to=toOrder().sort((a,b)=>(b.j.prio==='Acil')-(a.j.prio==='Acil')
 bericht(){const d=ui.day||today();const list=S.jobs.filter(j=>doneDay(j)===d&&(j.status===DONE||j.date===d)).sort((a,b)=>(a.mech||'').localeCompare(b.mech||''));
  const by={};for(const j of list)(by[j.mech||L('(isim yok)','(ohne Name)')]??=[]).push(j);
  const hrs=a=>a.reduce((s,j)=>s+(+j.hours||0),0);
- return `<div class="bar"><h2>${L('Günlük rapor','Tagesbericht')}</h2><div class="day"><button type="button" class="sm" data-act="dprev" aria-label="‹">‹</button><input type="date" id="dpick" value="${d}"><button type="button" class="sm" data-act="dnext" aria-label="›">›</button></div><button class="p" data-act="newWork">${L('+ Yapılan iş ekle','+ Arbeit eintragen')}</button></div>
- <p class="meta">${L(`${list.length} kayıt · toplam ${nf(hrs(list))} saat`,`${list.length} Einträge · gesamt ${nf(hrs(list))} Std.`)}</p>
+ const names=[...new Set([...S.staff.filter(s=>s.active!==false).map(s=>s.name),...S.attendance.filter(a=>a.date===d).map(a=>a.name),...list.map(j=>j.mech).filter(Boolean)].map(x=>x.trim()).filter(Boolean))].filter((n,i,a)=>a.findIndex(y=>nk(y)===nk(n))===i).filter(n=>isB()||nk(n)===nk(me()));
+ const attT=names.length?`<table class="att stack"><thead><tr><th>${L('Çalışan','Mitarbeiter')}</th><th>${L('Geliş','Kommen')}</th><th>${L('Çıkış','Gehen')}</th><th class="n">${L('Mesai','Anwesend')}</th><th class="n">${L('İşlere yazılan','Gebucht')}</th>${isB()?`<th>${L('Durum','Status')}</th>`:''}</tr></thead><tbody>${names.map(n=>{const r=att(d,n)||{},b=hrs(list.filter(j=>nk(j.mech)===nk(n)));const ok=isB()||nk(n)===nk(me());
+  return `<tr><td><b>${esc(n)}</b></td><td>${ok?`<input type="time" value="${esc(r.in||'')}" data-att="in" data-d="${d}" data-n="${esc(n)}">`:esc(r.in||'—')}</td><td>${ok?`<input type="time" value="${esc(r.out||'')}" data-att="out" data-d="${d}" data-n="${esc(n)}">`:esc(r.out||'—')}</td><td class="n">${r.in&&r.out?nf(dur(r.in,r.out))+' '+L('sa','Std.'):'—'}</td><td class="n">${nf(b)} ${L('sa','Std.')}</td>${isB()?`<td><select data-att="absent" data-d="${d}" data-n="${esc(n)}"><option value="">${L('Çalıştı','Anwesend')}</option>${ABS.map(x=>`<option value="${x}" ${r.absent===x?'selected':''}>${esc(tv(x))}</option>`).join('')}</select></td>`:''}</tr>`}).join('')}</tbody></table>`:`<p class="meta">${L('Mesai kaydı yok.','Keine Arbeitszeiten erfasst.')}</p>`;
+ return `<div class="bar"><h2>${L('Günlük rapor','Tagesbericht')}</h2><div class="day"><button type="button" class="sm" data-act="dprev" aria-label="‹">‹</button><input type="date" id="dpick" value="${d}"><button type="button" class="sm" data-act="dnext" aria-label="›">›</button></div><button class="p" data-act="newWork">${L('+ Yapılan iş ekle','+ Arbeit eintragen')}</button>${isB()?`<button data-act="staff">${L('Çalışanlar','Mitarbeiter')}</button>`:''}</div>
+ <h3 class="grp">${L('Mesai','Arbeitszeiten')}</h3>${attT}
+ <h3 class="grp">${L('Yapılan işler','Erledigte Arbeiten')}</h3><p class="meta">${L(`${list.length} kayıt · toplam ${nf(hrs(list))} saat`,`${list.length} Einträge · gesamt ${nf(hrs(list))} Std.`)}</p>
  ${list.length?Object.entries(by).map(([m,a])=>`<h3 class="grp">${esc(m)} <span class="meta">· ${nf(hrs(a))} ${L('saat','Std.')}</span></h3>${a.map(jobRow).join('')}`).join(''):`<p class="empty">${L('Bu gün için kayıt yok.','Für diesen Tag gibt es keine Einträge.')}</p>`}`},
 envanter(){const q=ui.q.toLowerCase();const list=S.parts.filter(p=>(ui.cat==='Tümü'||(ui.cat==='Azalanlar'?low(p):p.cat===ui.cat))&&(!q||[p.name,p.no,p.brand,p.loc,tv(p.loc),p.fit].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||'','de',{numeric:true}));
  const value=S.parts.reduce((s,p)=>s+(+p.qty||0)*(+p.price||0),0);
@@ -347,12 +394,12 @@ const partOpts=sel=>`<option value="">${L('— parça seç —','— Artikel wä
 const usedRow=u=>`<div class="r used"><select class="up" aria-label="${L('Parça','Artikel')}">${partOpts(u?.part)}</select><input class="uq" type="number" step="any" inputmode="decimal" value="${u?.qty??1}" aria-label="${L('Miktar','Menge')}"><button type="button" class="sm" data-act="rm" aria-label="×">×</button></div>`;
 const needRow=n=>`<div class="r need" data-oat="${esc(n?.orderedAt||'')}"><input class="nn" placeholder="${L('Parça / malzeme adı','Teil / Material')}" value="${esc(n?.name)}"><input class="nq" type="number" step="any" value="${n?.qty??1}" aria-label="${L('Miktar','Menge')}"><label><input type="checkbox" class="no" ${n?.ordered?'checked':''} ${isB()?'':'disabled'}>${L('sipariş edildi','bestellt')}</label><button type="button" class="sm" data-act="rm" aria-label="×">×</button></div>`;
 function jobForm(id,vehId,preset={}){const j=S.jobs.find(x=>x.id===id);const jid=j?j.id:newId();
- const o=j||{date:today(),veh:vehId||'',type:TYPES[0],status:isB()?NEW:'Açık',prio:'Normal',mech:isB()?'':me(),source:ROLE,from:isB()?(me()||tv('buero')):'',...preset};
+ const o=j?{...j,...preset}:{date:today(),veh:vehId||'',type:TYPES[0],status:isB()?NEW:'Açık',prio:'Normal',mech:isB()?'':me(),source:ROLE,from:isB()?(me()||tv('buero')):'',...preset};
  if(!S.vehicles.length){toast(L('Önce bir araç ekle','Bitte zuerst ein Fahrzeug anlegen'));location.hash='araclar';return}
  const info=j&&j.source==='fahrer'?`<p class="f wide" style="background:var(--bg);border-radius:8px;padding:10px 12px;margin:0">${srcTag(j)} ${fd(j.date)}${j.drivable===false?' · <b style="color:var(--red)">'+L('Araç kullanılamaz','Nicht fahrbereit')+'</b>':''}</p>`:j&&j.from?`<p class="f wide meta" style="margin:0">${L('Gönderen','Von')}: ${esc(j.from)}</p>`:'';
  modal(j?L('İşi düzenle','Auftrag bearbeiten'):isB()?L('Mekaniğe iş emri gönder','Auftrag an Mechaniker senden'):L('Yeni iş kaydı','Neuer Auftrag'),`<div class="fields">${info}
- <label class="f"><span>${L('Araç','Fahrzeug')} *</span><select name="veh">${S.vehicles.slice().sort((a,b)=>a.plate.localeCompare(b.plate)).map(v=>`<option value="${v.id}" ${v.id===o.veh?'selected':''}>${esc(v.plate)} — ${esc([v.make,v.model].filter(Boolean).join(' '))}</option>`).join('')}</select></label>
- ${field(['status','Durum','Status','select',0,STAT],o)}${field(['type','İş türü','Art der Arbeit','select',0,TYPES],o)}${field(['prio','Öncelik','Priorität','select',0,PRIO],o)}${field(['date','Tarih','Datum','date'],o)}${field(['assign','Atanan mekanik (boş = herkes)','Zugewiesen an (leer = alle)'],o)}${field(['mech','İşi yapan mekanik','Ausgeführt von'],o)}${field(['km','Km (araç sayacı)','km-Stand','number'],o)}${field(['hours','İşçilik (saat)','Arbeitszeit (Std.)','number'],o)}
+ <label class="f"><span>${L('Araç','Fahrzeug')}</span><select name="veh"><option value="" ${!o.veh?'selected':''}>${L('— araç yok (atölye görevi) —','— kein Fahrzeug (Werkstattaufgabe) —')}</option>${S.vehicles.slice().sort((a,b)=>a.plate.localeCompare(b.plate)).map(v=>`<option value="${v.id}" ${v.id===o.veh?'selected':''}>${esc(v.plate)} — ${esc([v.make,v.model].filter(Boolean).join(' '))}</option>`).join('')}</select></label>
+ ${field(['status','Durum','Status','select',0,STAT],o)}${field(['type','İş türü','Art der Arbeit','select',0,TYPES],o)}${field(['prio','Öncelik','Priorität','select',0,PRIO],o)}${field(['date','Tarih','Datum','date'],o)}${field(['assign','Atanan mekanik (boş = herkes)','Zugewiesen an (leer = alle)'],o)}${field(['mech','İşi yapan mekanik','Ausgeführt von'],o)}${field(['km','Km (araç sayacı)','km-Stand','number'],o)}${field(['start','Başlama saati','Beginn (Uhrzeit)','time'],o)}${field(['end','Bitiş saati','Ende (Uhrzeit)','time'],o)}${field(['hours','Süre (saat) — boş bırakılırsa saatlerden hesaplanır','Dauer (Std.) – leer = aus Uhrzeiten','number'],o)}
  <div class="f wide" id="tirebox" ${o.type==='Lastik değişimi'?'':'hidden'}><span>${L('Değişen lastikler','Gewechselte Reifen')}</span><div class="tires">${TIRES.map(t=>`<label><input type="checkbox" name="tires" value="${t}" ${o.tires?.includes(t)?'checked':''}>${tv(t)}</label>`).join('')}</div>${field(['tireInfo','Lastik ebadı / marka / DOT','Reifengröße / Marke / DOT'],o)}</div>
  ${field(['desc',...(isB()&&!j?['Ne yapılacak? (arıza / şikayet / talimat)','Was ist zu tun? (Störung / Beschwerde / Anweisung)']:['Arıza / iş tanımı','Fehler / Auftrag']),'textarea'],o)}
  ${isB()&&!j?'':field(['work','Yapılan işlem','Durchgeführte Arbeiten','textarea'],o)}
@@ -362,32 +409,45 @@ function jobForm(id,vehId,preset={}){const j=S.jobs.find(x=>x.id===id);const jid
  ${field(['nextDate','Sonraki bakım tarihi (araca yazılır)','Nächste Wartung – Datum (wird ins Fahrzeug übernommen)','date'],{nextDate:j?'':veh(o.veh)?.nextDate})}${field(['nextKm','Sonraki bakım km (araca yazılır)','Nächste Wartung – km (wird ins Fahrzeug übernommen)','number'],{nextKm:j?'':veh(o.veh)?.nextKm})}
  </div>`,
  async(f,form)=>{const st=f.get('status');const d={veh:f.get('veh'),date:f.get('date')||today(),type:f.get('type'),status:st,km:f.get('km')===''?null:+f.get('km'),hours:f.get('hours')===''?null:+f.get('hours'),mech:(f.get('mech')||'').trim(),desc:(f.get('desc')||'').trim(),work:(f.get('work')??o.work??'').trim(),prio:f.get('prio')||'Normal',assign:(f.get('assign')||'').trim(),source:o.source||'',from:o.from||'',tires:f.get('type')==='Lastik değişimi'?f.getAll('tires'):[],tireInfo:f.get('type')==='Lastik değişimi'?(f.get('tireInfo')||'').trim():''};
-  if(st===DONE)d.doneDate=o.doneDate||(preset.doneDate)||today();else d.doneDate='';
+  if(st===DONE)d.doneDate=(j&&j.status===DONE&&j.doneDate)||preset.doneDate||today();else d.doneDate='';
   if(st!==NEW&&!d.mech&&isM())d.mech=me();
   d.used=[...form.querySelectorAll('.used')].map(r=>({part:r.querySelector('.up').value,qty:+r.querySelector('.uq').value||0})).filter(u=>u.part&&u.qty>0).map(u=>({...u,name:S.parts.find(p=>p.id===u.part)?.name||''}));
   d.needed=[...form.querySelectorAll('.need')].map(r=>{const ord=r.querySelector('.no').checked;return{name:r.querySelector('.nn').value.trim(),qty:+r.querySelector('.nq').value||1,ordered:ord,orderedAt:ord?(r.dataset.oat||today()):''}}).filter(n=>n.name);
-  if(!d.veh)throw new Error(L('Araç seç','Fahrzeug wählen'));
+  d.start=f.get('start')||'';d.end=f.get('end')||'';if(d.hours==null&&d.start&&d.end)d.hours=dur(d.start,d.end);if(st===DONE&&d.start&&!d.end)d.end=hm();
   if(d.needed.some(n=>!n.ordered)&&st==='Açık')d.status='Parça bekleniyor';
   const delta={};for(const u of j?.used||[])delta[u.part]=(delta[u.part]||0)+u.qty;for(const u of d.used)delta[u.part]=(delta[u.part]||0)-u.qty;
   await put('jobs',jid,d);
   const np=await flushPending(jid);
   for(const[p,x]of Object.entries(delta))if(x)await addQty(p,x);
-  const v=veh(d.veh),vu={};if(d.km&&(!v.km||d.km>v.km))vu.km=d.km;const nd=f.get('nextDate'),nk=f.get('nextKm');if(nd&&nd!==v.nextDate)vu.nextDate=nd;if(nk&&+nk!==v.nextKm)vu.nextKm=+nk;
+  const v=veh(d.veh)||{},vu={};if(d.veh&&d.km&&(!v.km||d.km>v.km))vu.km=d.km;const nd=f.get('nextDate'),nk=f.get('nextKm');if(d.veh&&nd&&nd!==v.nextDate)vu.nextDate=nd;if(d.veh&&nk&&+nk!==v.nextKm)vu.nextKm=+nk;
   if(Object.keys(vu).length)await db.doc('vehicles/'+d.veh).update({...vu,updatedAt:Date.now()});
   toast((!j&&d.status===NEW?L('İş emri gönderildi','Auftrag gesendet'):L('İş kaydedildi','Auftrag gespeichert'))+(Object.values(delta).some(Boolean)?L(' · stok güncellendi',' · Lager aktualisiert'):'')+(np?' · '+np+' '+L('foto','Foto'):''))},
  j&&(async()=>{await db.doc('jobs/'+id).delete();for(const u of j.used||[])await addQty(u.part,u.qty);toast(L('İş silindi · parçalar stoğa geri eklendi','Auftrag gelöscht · Teile zurückgebucht'))}))
  reopen=null}
 
+function staffForm(){const rows=S.staff.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||''));reopen=()=>staffForm();
+ const row=s=>`<div class="r stf" data-id="${s?.id||''}" style="grid-template-columns:minmax(0,1fr) 110px 110px auto auto"><input class="sn" placeholder="${L('Ad','Name')}" value="${esc(s?.name||'')}"><input class="ss" type="time" value="${esc(s?.start||'07:30')}" aria-label="${L('Başlama','Beginn')}"><input class="se" type="time" value="${esc(s?.end||'16:30')}" aria-label="${L('Bitiş','Ende')}"><label><input type="checkbox" class="sa" ${s?.active===false?'':'checked'}>${L('aktif','aktiv')}</label><button type="button" class="sm" data-act="rm" aria-label="×">×</button></div>`;
+ modal(L('Çalışanlar ve mesai saatleri','Mitarbeiter & Soll-Arbeitszeit'),`<p class="meta">${L('Bu listedeki kişiler geliş/çıkış girmezse Özet ekranında uyarı çıkar (Pzt–Cum). Ad, mekaniğin uygulamada yazdığı adla aynı olmalı.','Fehlen bei diesen Personen Kommen/Gehen (Mo–Fr), erscheint ein Hinweis in der Übersicht. Der Name muss so geschrieben sein wie in der App.')}</p><div class="rows" id="stl">${rows.map(row).join('')||row()}</div><button type="button" data-act="addStaff">${L('+ Çalışan ekle','+ Mitarbeiter')}</button>`,
+ async(f,form)=>{const keep=new Set();for(const r of form.querySelectorAll('.stf')){const name=r.querySelector('.sn').value.trim();if(!name)continue;const id=r.dataset.id||newId();keep.add(id);await put('staff',id,{name,start:r.querySelector('.ss').value,end:r.querySelector('.se').value,active:r.querySelector('.sa').checked})}
+  for(const s of S.staff)if(!keep.has(s.id))await db.doc('staff/'+s.id).delete();toast(L('Kaydedildi','Gespeichert'))},null);
+ window._staffRow=row}
 /* ---------- olaylar / Events ---------- */
 async function patchJob(id,fn){const cur=await db.fresh('jobs',id);if(!cur)throw new Error(L('Kayıt bulunamadı','Eintrag nicht gefunden'));const{id:_,...rest}=cur;const nx=fn(structuredClone(rest));nx.updatedAt=Date.now();await db.doc('jobs/'+id).set(nx)}
 const ACT={close,cat:c=>{ui.cat=c;render()},js:c=>{ui.js=c;render()},
  newPart:()=>partForm(),editPart:id=>partForm(id),newVeh:()=>vehForm(),editVeh:id=>vehForm(id),viewVeh:vehView,newJob:id=>jobForm(null,id),editJob:id=>{if(!isF())jobForm(id)},
- newWork:()=>jobForm(null,null,{status:DONE,date:ui.day||today(),doneDate:ui.day||today(),mech:me()}),
+ newWork:()=>jobForm(null,null,{status:DONE,date:ui.day||today(),doneDate:ui.day||today(),mech:isM()?me():''}),
  dprev:()=>{const d=new Date(ui.day||today());d.setDate(d.getDate()-1);ui.day=iso(d);render()},dnext:()=>{const d=new Date(ui.day||today());d.setDate(d.getDate()+1);ui.day=iso(d);render()},
- take:id=>{if(!me()){toast(L('Önce üstte adını yaz','Bitte oben zuerst deinen Namen eintragen'));$('#mech').focus();return}patchJob(id,j=>({...j,status:'Açık',mech:me(),startedAt:Date.now()})).then(()=>toast(L('İş üstlenildi','Auftrag übernommen'))).catch(err)},
+ take:id=>{if(!me()){toast(L('Önce üstte adını yaz','Bitte oben zuerst deinen Namen eintragen'));$('#mech').focus();return}patchJob(id,j=>({...j,status:'Açık',mech:j.mech||me(),start:j.start||hm(),startedAt:Date.now()})).then(()=>toast(L('İş üstlenildi','Auftrag übernommen'))).catch(err)},
  ordered:(id,b)=>patchJob(id,j=>{j.needed[+b.dataset.i].ordered=true;j.needed[+b.dataset.i].orderedAt=today();return j}).then(()=>toast(L('Sipariş edildi olarak işaretlendi','Als bestellt markiert'))).catch(err),
  unorder:(id,b)=>patchJob(id,j=>{j.needed[+b.dataset.i].ordered=false;j.needed[+b.dataset.i].orderedAt='';return j}).catch(err),
+ finish:id=>jobForm(id,null,{status:DONE,end:hm(),mech:S.jobs.find(x=>x.id===id)?.mech||me()}),
+ mvWait:id=>patchJob(id,j=>({...j,status:'Parça bekleniyor'})).catch(err),mvGo:id=>patchJob(id,j=>({...j,status:'Açık'})).catch(err),
+ newTask:()=>jobForm(null,null,{type:'Atölye / diğer görev',status:isB()?NEW:'Açık',start:isM()?hm():''}),
+ gotoDay:d=>{ui.day=d;location.hash='bericht'},staff:()=>staffForm(),
+ clockIn:()=>saveAtt(today(),me(),{in:hm()}).then(()=>toast(L('Geliş kaydedildi','Arbeitsbeginn gespeichert'))).catch(err),
+ clockOut:()=>saveAtt(today(),me(),{out:hm()}).then(()=>toast(L('Çıkış kaydedildi','Feierabend gespeichert'))).catch(err),
  plus:id=>addQty(id,1).catch(err),minus:id=>{const p=S.parts.find(x=>x.id===id);if((+p?.qty||0)>0)addQty(id,-1).catch(err)},
+ addStaff:()=>$('#stl').insertAdjacentHTML('beforeend',window._staffRow()),
  addUsed:()=>$('#used').insertAdjacentHTML('beforeend',usedRow()),addNeed:()=>$('#need').insertAdjacentHTML('beforeend',needRow()),rm:(_,b)=>b.closest('.r').remove()};
 const err=e=>toast(L('Hata: ','Fehler: ')+(e?.message||L('kaydedilemedi','nicht gespeichert')));
 document.addEventListener('click',e=>{const lb=e.target.closest('[data-lang]');if(lb){e.preventDefault();LANG=lb.dataset.lang;ls.set('lang',LANG);applyStatic();const m=$('#mf');if(m)m.remove();render();if(!$('#ov').hidden&&reopen)reopen();return}
@@ -396,11 +456,12 @@ document.addEventListener('click',e=>{const lb=e.target.closest('[data-lang]');i
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#lb').hidden)$('#lb').hidden=true;else if(!$('#ov').hidden)close()}});
 document.addEventListener('change',e=>{if(e.target.name==='type'&&$('#tirebox'))$('#tirebox').hidden=e.target.value!=='Lastik değişimi';if(e.target.id==='dpick'&&e.target.value){ui.day=e.target.value;render()}});
+document.addEventListener('change',e=>{const a=e.target.closest('[data-att]');if(!a)return;const n=a.dataset.n||me();if(!n){toast(L('Önce üstte adını yaz','Bitte oben zuerst deinen Namen eintragen'));return}saveAtt(a.dataset.d,n,{[a.dataset.att]:a.value}).then(()=>toast(L('Kaydedildi','Gespeichert'))).catch(err)});
 document.addEventListener('input',e=>{const k={q:'q',vq:'vq',jq:'jq'}[e.target.id];if(k){ui[k]=e.target.value;render()}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='mf')return;e.preventDefault();const f=new FormData(e.target),b=$('#mfsend');
  const name=(f.get('reporter')||me()||'').trim(),vid=f.get('veh'),desc=(f.get('desc')||'').trim();
  if(!name||!vid||!desc){toast(L('Ad, araç ve açıklama gerekli','Name, Fahrzeug und Beschreibung sind Pflicht'));return}
- $('#mech').value=name;ls.set('mech',name);const dc=DCATS[+f.get('cat')||0],okv=f.get('ok')==='1';
+ $('#mech').value=name;ls.set(NK(),name);const dc=DCATS[+f.get('cat')||0],okv=f.get('ok')==='1';
  b.disabled=true;try{const jid=newId();
   await put('jobs',jid,{veh:vid,date:today(),type:dc[1],cat:dc[0],status:NEW,prio:okv?'Normal':'Acil',drivable:okv,source:'fahrer',reporter:name,from:tv('fahrer')+': '+name,desc,km:f.get('km')?+f.get('km'):null,tires:[],used:[],needed:[]});
   const files=(PEND.mf||[]).map(x=>x.f);delete PEND.mf;if(files.length)await uploadFiles(jid,files);
@@ -432,15 +493,15 @@ const facade={collection:c=>({doc:id=>ref(c,id||newId())}),doc:p=>{const[c,id]=p
 let sig='',busy=false;
 async function load(){if(busy||!db)return;busy=true;try{
  const r=await login(PIN);if(!r){busy=false;logout();$('#lerr').textContent=L('PIN değişti, yeniden gir','PIN wurde geändert – bitte neu eingeben');return}
- if(r!==ROLE){ROLE=r;ls.set('role',r);applyStatic()}
- const cols=isF()?['vehicles','jobs']:['parts','vehicles','jobs'];
- const res=await Promise.all(cols.map(c=>api(c+'?select=id,data&limit=5000')));
+ if(r!==ROLE){ROLE=r;ls.set('role',r);loadName();applyStatic()}
+ const cols=isF()?['vehicles','jobs']:['parts','vehicles','jobs','attendance','staff'];
+ const res=await Promise.all(cols.map(c=>api(c+'?select=id,data&limit=5000').catch(e=>{if(['attendance','staff'].includes(c)&&!e.net)return [];throw e})));
  const s=JSON.stringify(res);if(s!==sig){sig=s;cols.forEach((c,i)=>S[c]=res[i].map(r=>({id:r.id,...r.data})));render()}
  note('')}catch(e){note(e.message+(e.auth?'':L(' — gösterilen veriler güncel olmayabilir.',' – angezeigte Daten evtl. nicht aktuell.')))}finally{busy=false}}
-function logout(){PIN='';ROLE='';ls.set('pin',null);ls.set('role',null);db=null;sig='';S.parts=[];S.vehicles=[];S.jobs=[];$('#main').innerHTML='';$('#tabs').innerHTML='';$('#login').hidden=false;$('#pin').value='';applyStatic()}
+function logout(){PIN='';ROLE='';ls.set('pin',null);ls.set('role',null);db=null;sig='';S.parts=[];S.vehicles=[];S.jobs=[];$('#main').innerHTML='';$('#tabs').innerHTML='';$('#login').hidden=false;$('#pin').value='';$('#mech').value='';applyStatic()}
 async function login(p){const r=await fetch(BASE+'/rest/v1/rpc/check_pin',{method:'POST',headers:{...AUTH(),'Content-Type':'application/json'},body:JSON.stringify({p})}).catch(()=>null);
  if(!r)throw new Error(E_NET());if(!r.ok)throw new Error(L('Sunucuya ulaşılamadı','Server nicht erreichbar')+' ('+r.status+')');const v=await r.json();return typeof v==='string'&&v?v:null}
-async function start(){$('#login').hidden=true;db=facade;applyStatic();render();await load()}
+async function start(){$('#login').hidden=true;db=facade;loadName();applyStatic();render();await load()}
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();const p=$('#pin').value.trim();if(!p)return;const b=$('#lbtn');b.disabled=true;$('#lerr').textContent='';
  try{const r=await login(p);if(r){PIN=p;ROLE=r;ls.set('pin',p);ls.set('role',r);location.hash='';await start()}else $('#lerr').textContent=L('PIN yanlış','Falsche PIN')}catch(x){$('#lerr').textContent=x.message}finally{b.disabled=false}});
 $('#sync').addEventListener('click',()=>{sig='';for(const k in PH)delete PH[k];load().then(()=>toast(L('Güncellendi','Aktualisiert')))});
