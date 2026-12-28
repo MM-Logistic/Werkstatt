@@ -286,6 +286,10 @@ td{border-bottom:1px solid var(--line)}
 .dseg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.dseg button{min-height:40px;padding:0;font-size:16px;display:grid;place-items:center}
 .dseg button[aria-pressed=true]{background:var(--sel);border-color:var(--brand2);box-shadow:inset 0 0 0 1px var(--brand2)}
 @media(max-width:699px){.mcal{gap:3px}.mc{min-height:68px;padding:4px 3px;border-radius:8px}.mc .hn{display:none}.mc.hol .dn{color:light-dark(#1d3f9e,#9db4ef)}.ab{padding:0 2px;font-size:10px;background:none;gap:1px}.ab .nl{display:none}.ab .ns{display:inline;font-weight:600}.ai{font-size:12px}.rc{width:11px;height:11px}.acc{grid-template-columns:minmax(0,1fr)}}
+.pfs{padding:0 16px;margin-bottom:12px}.pfs summary{cursor:pointer;font-weight:650;font-size:17px;padding:14px 0;list-style:none;display:flex;justify-content:space-between}.pfs summary::after{content:'▾';color:var(--mute)}.pfs[open] summary::after{content:'▴'}.pfs .fields{padding-bottom:16px}
+.chk{display:flex!important;flex-direction:row;align-items:center;gap:10px;font-weight:500}.chk input{width:22px;min-height:22px}
+.btnlink{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px}.btnlink.p{background:var(--brand2);border-color:var(--brand2);color:#fff}
+@media(max-width:699px){.bar>.btnlink{width:100%}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -521,10 +525,89 @@ function handoverForm(kind){const md=myDrv();if(!md){toast(L('Kişisel PIN gerek
 document.addEventListener('change',async e=>{const inp=e.target.closest('input[data-slot]');if(!inp||!inp.files.length)return;const k=inp.dataset.slot,files=[...inp.files];inp.value='';
  SLOT[k]=k==='schaden'?(SLOT[k]||[]):[];for(const f of files)SLOT[k].push({f,prev:await shrink(f,240,.6)});
  const box=inp.closest('.photos');box.querySelectorAll('img').forEach(i=>i.remove());box.insertAdjacentHTML('afterbegin',SLOT[k].map(x=>`<img src="${x.prev}" alt="">`).join(''));box.closest('.slot').querySelector('.meta').style.color='var(--ok)'});
+/* ---------- Personalfragebogen (DATEV) ---------- */
+const PFB_TO=['j.motsch@mmtransporte.org','info@mmtransporte.org'];
+const LND=["Deutschland", "Afghanistan", "Albanien", "Algerien", "Andorra", "Angola", "Antigua und Barbuda", "Argentinien", "Armenien", "Aserbaidschan", "Australien", "Bahamas", "Bahrain", "Bangladesch", "Barbados", "Belgien", "Belize", "Benin", "Bhutan", "Bolivien", "Bosnien und Herzegowina", "Botsuana", "Brasilien", "Britische Überseegebiete (BOTC)", "Brunei Darussalam", "Bulgarien", "Burkina Faso", "Burundi", "Cabo Verde", "Chile", "China", "Costa Rica", "Côte d’Ivoire", "Dominica", "Dominikanische Republik", "Dschibuti", "Dänemark", "Ecuador", "El Salvador", "Eritrea", "Estland", "Fidschi", "Finnland", "Frankreich", "Gabun", "Gambia", "Georgien", "Ghana", "Grenada", "Griechenland", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hongkong", "Indien", "Indonesien", "Irak", "Iran", "Irland", "Island", "Israel", "Italien", "Jamaika", "Japan", "Jemen", "Jordanien", "Kambodscha", "Kamerun", "Kanada", "Kasachstan", "Katar", "Kenia", "Kirgisistan", "Kiribati", "Kolumbien", "Komoren", "Kongo", "Kongo, Demokratische Republik", "Korea, Demokratische Volksrepublik", "Korea, Republik", "Kosovo", "Kroatien", "Kuba", "Kuwait", "Laos", "Lesotho", "Lettland", "Libanon", "Liberia", "Libyen", "Liechtenstein", "Litauen", "Luxemburg", "Macau", "Madagaskar", "Malawi", "Malaysia", "Malediven", "Mali", "Malta", "Marokko", "Marshallinseln", "Mauretanien", "Mauritius", "Mazedonien", "Mexiko", "Mikronesien", "Moldau", "Monaco", "Mongolei", "Montenegro", "Mosambik", "Myanmar", "Namibia", "Nauru", "Nepal", "Neuseeland", "Nicaragua", "Niederlande", "Niger", "Nigeria", "Norwegen", "Oman", "Pakistan", "Palau", "Palästinensische Gebiete", "Panama", "Papua-Neugiunea", "Paraguay", "Peru", "Philippinen", "Polen", "Portugal", "Ruanda", "Rumänien", "Russische Föderation", "Salomonen", "Sambia", "Samoa", "San Marino", "Saudi-Arabien", "Schweden", "Schweiz", "Senegal", "Serbien", "Seychellen", "Sierra Leone", "Simbabwe", "Singapur", "Slowakei", "Slowenien", "Somalia", "Spanien", "Sri Lanka", "St. Kitts und Nevis", "St. Lucia", "St. Vincent und die Grenadinen", "Sudan", "Suriname", "Swasiland", "Syrien", "São Tomé und Príncipe", "Südafrika", "Südsudan", "Tadschikistan", "Tansania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad und Tobago", "Tschad", "Tschechien", "Tunesien", "Turkmenistan", "Tuvalu", "Türkei", "Uganda", "Ukraine", "Ungarn", "Uruguay", "Usbekistan", "Vanuatu", "Vatikanstadt", "Venezuela", "Vereinigte Arabische Emirate", "Vereinigte Staaten", "Vereinigtes Königreich", "Vietnam", "Weißrussland", "Zentralafrikanische Republik", "Zypern", "britisch abhängige Gebiete in Asien", "ohne Angabe", "staatenlos", "unbekanntes Ausland", "ungeklärt", "Ägypten", "Äquatorialguinea", "Äthiopien", "Österreich"];
+const JN=['ja','nein'];
+const PFB=[
+ ['pers','Kişisel bilgiler','Persönliche Angaben',[
+  ['familienname','Familienname','text',1],['vorname','Vorname','text',1],['geburtsname','Geburtsname'],['geburtsdatum','Geburtsdatum','date',1],
+  ['strasse','Straße','text',1],['hausnr','Hausnr.','text',1],['plz','PLZ','text',1],['ort','Ort','text',1],['zusatz','Anschriftenzusatz'],
+  ['svnr','Versicherungsnummer (Sozialversicherungsausweis)','text',0,null,'z. B. 12 345678 A 123'],['geburtsort','Geburtsort (nur ohne Versicherungsnummer)'],['geburtsland','Geburtsland (nur ohne Versicherungsnummer)','list',0,LND],
+  ['geschlecht','Geschlecht','select',1,['männlich','weiblich','divers','unbestimmt']],['staat','Staatsangehörigkeit','list',1,LND],['familienstand','Familienstand','select',0,['ledig','verheiratet','geschieden','verwitwet','dauernd getrennt']],
+  ['schwerbehindert','Schwerbehindert','select',0,JN],['iban','IBAN','text',1,null,'DE00 0000 0000 0000 0000 00'],['bic','BIC']]],
+ ['besch','İş bilgileri','Beschäftigung',[
+  ['eintritt','Eintrittsdatum','date',1],['ersteintritt','Ersteintrittsdatum','date'],['betrieb','Beschäftigungsbetrieb','text',0,null,'','MM Transporte'],
+  ['beruf','Berufsbezeichnung','text',1,null,'','Berufskraftfahrer'],['taetigkeit','Ausgeübte Tätigkeit (Kennziffer BA oder Bezeichnung)','text',1,null,'','Berufskraftfahrer/in (Güterverkehr/LKW) – 52122'],
+  ['art','Art der Beschäftigung','select',1,['Hauptbeschäftigung','Nebenbeschäftigung']],['probezeit','Probezeit','select',0,JN],['probedauer','Dauer der Probezeit','text',0,null,'z. B. 6 Monate'],
+  ['weitere','Üben Sie weitere Beschäftigungen aus?','select',0,JN,'','nein'],['geringf','Handelt es sich hierbei um eine geringfügige Beschäftigung?','select',0,JN],
+  ['schule','Höchster Schulabschluss','select',1,['1 - Ohne Schulabschluss','2 - Haupt-/Volksschulabschluss','3 - Mittlere Reife oder gleichwertiger Abschluss','4 - Abitur/Fachabitur','9 - Abschluss unbekannt']],
+  ['ausbildung','Höchste Berufsausbildung','select',1,['1 - Ohne beruflichen Ausbildungsabschluss','2 - Abschluss einer anerkannten Berufsausbildung','3 - Meister-/Techniker- oder gleichwertiger Fachschulabschluss','4 - Bachelor','5 - Diplom/Magister/Master/Staatsexamen','6 - Promotion','9 - Abschluss unbekannt']],
+  ['ausbBeginn','Beginn der Ausbildung','date'],['ausbEnde','Voraussichtliches Ende der Ausbildung','date'],
+  ['wochenstunden','Wöchentliche Arbeitszeit (Std.)','number',0,null,'','40'],['urlaub','Urlaubsanspruch (Kalenderjahr, Tage)','number',0,null,'','24'],
+  ['vertragsform','Vertragsform','select',1,['1 - Unbefristet in Vollzeit','2 - Unbefristet in Teilzeit','3 - Befristet in Vollzeit','4 - Befristet in Teilzeit']],
+  ['vMo','Verteilung Mo (Std.)','number'],['vDi','Di','number'],['vMi','Mi','number'],['vDo','Do','number'],['vFr','Fr','number'],['vSa','Sa','number'],['vSo','So','number'],
+  ['kostenstelle','Kostenstelle'],['abteilung','Abteilungsnummer'],
+  ['personengruppe','Personengruppe','select',1,['101 - Sozialversicherungspflichtig Beschäftigte','102 - Auszubildende ohne besondere Merkmale','105 - Praktikanten','106 - Werkstudenten','109 - Geringfügig entlohnte Beschäftigte','110 - Kurzfristig Beschäftigte','119 - Versicherungsfreie Altersvollrentner und Versorgungsbezieher wegen Alters','190 - Beschäftigte, die nur in der gesetzlichen Unfallversicherung versichert sind','900 - Nicht meldepflichtig Beschäftigte']],
+  ['befristung','Befristung','select',0,['Unbefristet','Befristet','Zweckbefristet']],['befristetBis','Befristung Arbeitsvertrag zum','date'],['vertragAm','Abschluss Arbeitsvertrag am','date']]],
+ ['steuer','Vergi','Steuer',[
+  ['steuerid','Steuerliche Identifikationsnummer','text',1,null,'11 Ziffern'],['steuerklasse','Steuerklasse','select',1,['1','2','3','4','5','6']],['faktor','Faktor (nur bei Steuerklasse 4)'],
+  ['kinderfreibetrag','Kinderfreibetrag','number'],['konfession','Konfession','select',1,['Konfessionslos','rk - Römisch-Katholische Kirchensteuer','ev - Evangelische Kirchensteuer','lt - Evangelisch lutherisch','rf - Evangelisch reformiert','ak - Altkatholische Kirchensteuer','is - Israelitische / Jüdische Kultussteuer','fr - Französisch reformiert']]]],
+ ['sv','Sosyal sigorta','Sozialversicherung',[
+  ['krankenkasse','Krankenkasse','list',1,['AOK Rheinland-Pfalz/Saarland','Techniker Krankenkasse (TK)','BARMER','DAK-Gesundheit','IKK Südwest','KKH Kaufmännische Krankenkasse','hkk Krankenkasse','BKK','Knappschaft']],
+  ['kvArt','Krankenversicherung','select',0,['Gesetzlich','Privat'],'','Gesetzlich'],['eltern','Elterneigenschaft','select',0,JN],
+  ['kv','KV','select',1,['1 - Allgemeiner Beitrag','3 - Ermäßigter Beitrag','0 - Kein Beitrag','6 - Pauschalbetrag für geringfügig Beschäftigte','9 - Freiwillige KV, Firmenzahler']],
+  ['rv','RV','select',1,['1 - Beitrag zur Rentenversicherung','3 - 1/2 Beitrag zur Rentenversicherung','5 - Geringfügig entlohnt','0 - Kein Beitrag']],
+  ['av','AV','select',1,['1 - Voller Beitrag zur BA','2 - Halber Beitrag zur BA','0 - Kein Beitrag zur BA']],
+  ['pv','PV','select',1,['1 - Voller Beitrag zur gesetzlichen PV','2 - Halber Beitrag zur gesetzlichen PV','0 - Kein Beitrag zur gesetzlichen PV']],
+  ['uv','UV-Gefahrtarif'],['deuev','DEÜV-Status','select',0,['0 - keine Angabe','1 - Ehegatte/Lebenspartner/Abkömmling','2 - geschäftsführender Gesellschafter (GmbH)']]]],
+ ['lohn','Ücret','Entlohnung',[
+  ['gehalt','Monatsgehalt / Betrag €','number'],['gehaltAb','gültig ab (MM/JJJJ)','text',0,null,'01/2027'],['stundenlohn','Stundenlohn €','number'],['stundenlohnAb','gültig ab (MM/JJJJ)','text',0,null,'01/2027'],
+  ['bezug1','Weitere Bezüge – Bezeichnung'],['bezug1Betrag','Betrag €','number'],['bezug1Ab','gültig ab (MM/JJJJ)']]],
+ ['vwl','VWL (sadece sözleşme varsa)','VWL (nur wenn Vertrag vorliegt)',[
+  ['vwlBetrag','Betrag €','number'],['vwlAG','AG-Anteil (monatlich) €','number'],['vwlSeit','seit wann','date'],['vwlVertrag','Vertragsnummer'],['vwlIban','IBAN'],['vwlBic','BIC']]],
+ ['vor','Bu yılki önceki işler','Vorbeschäftigungen im laufenden Jahr',[
+  ['vor1Von','von','date'],['vor1Bis','bis','date'],['vor1Art','Art der Beschäftigung'],['vor1Tage','Anzahl Beschäftigungstage','number'],
+  ['vor2Von','von','date'],['vor2Bis','bis','date'],['vor2Art','Art der Beschäftigung'],['vor2Tage','Anzahl Beschäftigungstage','number']]]
+];
+const PFBDEF={kv:'1 - Allgemeiner Beitrag',rv:'1 - Beitrag zur Rentenversicherung',av:'1 - Voller Beitrag zur BA',pv:'1 - Voller Beitrag zur gesetzlichen PV',personengruppe:'101 - Sozialversicherungspflichtig Beschäftigte',art:'Hauptbeschäftigung',staat:'',schule:'',ausbildung:'',vertragsform:'1 - Unbefristet in Vollzeit',steuerklasse:'1',konfession:'Konfessionslos',befristung:'Unbefristet',deuev:'0 - keine Angabe'};
+const ibanOk=v=>{v=v.replace(/\s+/g,'').toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v))return false;const r=(v.slice(4)+v.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let m=0;for(const ch of r)m=(m*10+ +ch)%97;return m===1};
+const fdate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.split('-').reverse().join('.'):v;
+function pfbField([k,l,t='text',req,opts,ph,def]){const v=PFBDEF[k]??def??'';const lab=`<span>${esc(l)}${req?' <b style="color:var(--red)">*</b>':''}</span>`;
+ if(t==='select')return `<label class="f">${lab}<select name="${k}"><option value="">—</option>${opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+ if(t==='list')return `<label class="f">${lab}<input name="${k}" list="dl_${k}" value="${esc(v)}" autocomplete="off"><datalist id="dl_${k}">${opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist></label>`;
+ return `<label class="f">${lab}<input name="${k}" type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} value="${esc(v)}" placeholder="${esc(ph||'')}" autocomplete="off"></label>`}
+function pfbRows(f){const rows=[];for(const[,tr,de,fl]of PFB){const sec=[];for(const[k,l,t]of fl){let v=(f.get(k)||'').trim();if(!v)continue;if(t==='date')v=fdate(v);sec.push([l,v])}if(sec.length)rows.push([de,sec])}return rows}
+function pfbCheck(f){const miss=[];for(const[,,,fl]of PFB)for(const[k,l,,req]of fl)if(req&&!(f.get(k)||'').trim())miss.push(l);
+ const sv=(f.get('svnr')||'').replace(/\s/g,'');if(!sv&&!((f.get('geburtsort')||'').trim()&&(f.get('geburtsland')||'').trim()))miss.push(L('Sigorta no. ya da doğum yeri + ülke','Versicherungsnummer oder Geburtsort + Geburtsland'));
+ const er=[];if(sv&&!/^\d{8}[A-Z]\d{3}$/i.test(sv))er.push(L('Sigorta numarası formatı hatalı (12 karakter, ör. 12345678A123)','Versicherungsnummer: 12 Zeichen, z. B. 12345678A123'));
+ const st=(f.get('steuerid')||'').replace(/\s/g,'');if(st&&!/^\d{11}$/.test(st))er.push(L('Vergi kimlik no. 11 rakam olmalı','Steuer-ID muss 11 Ziffern haben'));
+ const ib=(f.get('iban')||'');if(ib&&!ibanOk(ib))er.push(L('IBAN geçersiz (kontrol hanesi tutmuyor)','IBAN ungültig (Prüfziffer stimmt nicht)'));
+ const vib=(f.get('vwlIban')||'');if(vib&&!ibanOk(vib))er.push('VWL-IBAN '+L('geçersiz','ungültig'));
+ return{miss,er}}
+function pfbText(rows,name){return `Personalfragebogen – ${name}\nMM Transporte, Nobelstraße 6, 66130 Saarbrücken\nErfasst am ${fd(today())} von ${me()||'Büro'}\n\n`+rows.map(([s,r])=>`== ${s} ==\n`+r.map(([l,v])=>`${l}: ${v}`).join('\n')).join('\n\n')}
+function pfbCsv(rows){const q=x=>`"${String(x).replace(/"/g,'""')}"`;return '\ufeffAbschnitt;Feld;Wert\n'+rows.flatMap(([s,r])=>r.map(([l,v])=>[s,l,v].map(q).join(';'))).join('\n')}
+async function pfbSubmit(form){const f=new FormData(form);const{miss,er}=pfbCheck(f);const box=$('#pfbmsg');
+ if(miss.length||er.length){box.innerHTML=`<div class="warn">${miss.length?`<b>${L('Eksik zorunlu alanlar','Pflichtfelder fehlen')}:</b> ${miss.map(esc).join(', ')}`:''}${er.length?`<br>${er.map(esc).join('<br>')}`:''}</div>`;box.scrollIntoView({behavior:'smooth',block:'center'});return}
+ const name=`${(f.get('familienname')||'').trim()}, ${(f.get('vorname')||'').trim()}`;const rows=pfbRows(f),text=pfbText(rows,name),csv=pfbCsv(rows);const subj=`Personalfragebogen: ${name} – Eintritt ${fdate(f.get('eintritt'))}`;
+ const b=$('#pfbsend');b.disabled=true;box.innerHTML=`<p class="meta">${L('Gönderiliyor…','Wird gesendet…')}</p>`;let sent=false;
+ try{const r=await fetch(BASE+'/functions/v1/personalbogen',{method:'POST',headers:{...AUTH(),'x-atolye-pin':PIN,'Content-Type':'application/json'},body:JSON.stringify({to:PFB_TO,subject:subj,text,csv,filename:`Personalfragebogen_${name.replace(/[^\wÄÖÜäöüß-]+/g,'_')}.csv`})});sent=r.ok;if(!r.ok&&r.status!==404){const t=await r.text();console.warn(t)}}catch(_){}
+ // in der App anlegen (nur unkritische Daten)
+ try{if(f.get('mkDriver')){const nm=(f.get('rufname')||f.get('vorname')||'').trim();await put('drivers',newId(),{name:nm,fullName:name,spedition:(f.get('dSped')||'').trim(),tour:(f.get('dTour')||'').trim(),veh:f.get('dVeh')||'',phone:(f.get('dTel')||'').trim(),active:true,note:L('Personel formundan eklendi','Aus Personalfragebogen angelegt')})}
+  if(f.get('mkPerson')&&!S.people.some(p=>nk(p.name)===nk(name))){const y=+(f.get('eintritt')||today()).slice(0,4);await put('people','p-'+newId(),{name,group:f.get('mkDriver')?'Fahrer':'Werkstatt',entitlement:{[y]:+f.get('urlaub')||24},carry:{[y]:0},active:true})}}catch(x){err(x)}
+ b.disabled=false;
+ if(sent){box.innerHTML=`<div class="card box" style="border:2px solid var(--ok)"><h3>✓ ${L('E-posta gönderildi','E-Mail gesendet')}</h3><p>${PFB_TO.join(', ')}</p><p class="meta">${L('Bilgiler uygulamada saklanmadı.','Die Angaben wurden nicht in der App gespeichert.')}</p></div>`;form.reset();toast(L('Gönderildi','Gesendet'))}
+ else{const mail=`mailto:${PFB_TO.join(',')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(text)}`;
+  box.innerHTML=`<div class="card box" style="border:2px solid var(--amber)"><h3>${L('Otomatik e-posta henüz kurulmadı','Automatischer E-Mail-Versand ist noch nicht eingerichtet')}</h3><p>${L('E-posta programınızla gönderin — alıcılar ve tüm bilgiler hazır:','Bitte über Ihr E-Mail-Programm senden – Empfänger und alle Angaben sind vorbereitet:')}</p>
+  <p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btnlink p" href="${mail}">${L('E-posta programını aç','E-Mail-Programm öffnen')}</a><button type="button" id="pfbcopy">${L('Metni kopyala','Text kopieren')}</button>${navigator.canShare?`<button type="button" id="pfbshare">${L('Dosya olarak paylaş','Als Datei teilen')}</button>`:''}</p><p class="meta">${PFB_TO.join(', ')}</p></div>`;
+  $('#pfbcopy').onclick=async()=>{try{await navigator.clipboard.writeText(text);toast(L('Kopyalandı','Kopiert'))}catch(_){toast(L('Kopyalanamadı','Kopieren nicht möglich'))}};
+  const sh=$('#pfbshare');if(sh)sh.onclick=async()=>{try{const file=new File([csv],`Personalfragebogen_${name.replace(/[^\wÄÖÜäöüß-]+/g,'_')}.csv`,{type:'text/csv'});await navigator.share({files:[file],title:subj,text:subj})}catch(_){}}}
+ box.scrollIntoView({behavior:'smooth',block:'center'})}
+document.addEventListener('submit',e=>{if(e.target.id!=='pfbf')return;e.preventDefault();pfbSubmit(e.target)});
 /* ---------- görünümler / Ansichten ---------- */
 const VIEWS=()=>isF()?{fahrzeug:L('Aracım','Mein Fahrzeug'),melden:L('Arıza bildir','Mangel melden'),meine:L('Bildirimlerim','Meine Meldungen')}
  :isM()?{isler:L('İşler','Aufträge'),board:L('Pano','Board'),bericht:L('Günlük rapor','Tagesbericht'),araclar:L('Araçlar','Fahrzeuge'),reifen:L('Lastikler','Reifen'),envanter:L('Envanter','Lager')}
- :{ozet:L('Özet','Übersicht'),isler:L('İşler','Aufträge'),board:L('Pano','Board'),bestell:L('Siparişler','Bestellungen'),bericht:L('Günlük rapor','Tagesbericht'),araclar:L('Araçlar','Fahrzeuge'),fahrer:L('Şoförler & turlar','Fahrer & Touren'),personal:L('Personel & izin','Personal & Urlaub'),reifen:L('Lastikler','Reifen'),envanter:L('Envanter','Lager')};
+ :{ozet:L('Özet','Übersicht'),isler:L('İşler','Aufträge'),board:L('Pano','Board'),bestell:L('Siparişler','Bestellungen'),bericht:L('Günlük rapor','Tagesbericht'),araclar:L('Araçlar','Fahrzeuge'),fahrer:L('Şoförler & turlar','Fahrer & Touren'),personal:L('Personel & izin','Personal & Urlaub'),pfb:L('Personel formu','Personalfragebogen'),reifen:L('Lastikler','Reifen'),envanter:L('Envanter','Lager')};
 const toOrder=()=>S.jobs.flatMap(j=>(j.needed||[]).map((n,i)=>({j,n,i}))).filter(x=>!x.n.ordered);
 const ICO={ozet:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
  isler:'<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M16 5h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2"/><path d="M9 12l2 2 4-4"/>',
@@ -533,6 +616,7 @@ const ICO={ozet:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y
  bericht:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/>',
  araclar:'<path d="M2 7h11v9H2zM13 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
  fahrer:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><path d="M16 4.5a3 3 0 0 1 0 6M18 14.6c1.8.6 2.8 2.3 3 5.4"/>',
+ pfb:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
  personal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3M8 17h6"/>',
  reifen:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v5.5M12 15v5.5M3.5 12H9M15 12h5.5"/>',
  envanter:'<path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>',
@@ -550,7 +634,8 @@ function nav(){const v=VIEWS();const cnt={reifen:S.tires.filter(t=>t.status==='b
 const tab=()=>{const v=VIEWS(),h=location.hash.slice(1);return v[h]?h:Object.keys(v)[0]};
 function render(){if(!ROLE)return;nav();const a=document.activeElement,id=a?.id,pos=a?.selectionStart;
  const keep=tab()==='melden'?$('#mf'):null;if(keep){const sel=keep.querySelector('select[name=veh]');if(sel&&sel.options.length-1!==S.vehicles.length){const v=sel.value;sel.innerHTML=`<option value="">${L('— plaka seç —','— Kennzeichen wählen —')}</option>`+S.vehicles.slice().sort((a,b)=>a.plate.localeCompare(b.plate)).map(x=>`<option value="${x.id}">${esc(x.plate)}</option>`).join('');sel.value=v}return} // şoför formu yazılırken yeniden çizme
- $('#main').innerHTML=R[tab()]();fillPhotos($('#main'));if(id&&['q','vq','jq'].includes(id)&&$('#'+id)){const e=$('#'+id);e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}}
+ let pv=null;const pf=tab()==='pfb'?$('#pfbf'):null;if(pf){if(pf.dataset.lg===LANG)return;pv=[...pf.elements].filter(e=>e.name).map(e=>[e.name,e.type==='checkbox'?e.checked:e.value])} // Personalfragebogen: Eingaben behalten
+ $('#main').innerHTML=R[tab()]();fillPhotos($('#main'));if(pv){const nf=$('#pfbf');for(const[n,v]of pv){const e=nf.elements[n];if(!e)continue;if(e.type==='checkbox')e.checked=v;else e.value=v}}if(id&&['q','vq','jq'].includes(id)&&$('#'+id)){const e=$('#'+id);e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}}
 const li=(arr,f,e)=>arr.length?arr.slice(0,10).map(f).join(''):`<p class="empty">${e}</p>`;
 const jobLine=j=>`<div class="li" data-act="editJob" data-id="${j.id}">${plate(veh(j.veh))}<span><b>${esc(tv(j.type))}</b> ${srcTag(j)} <span class="meta">${esc((j.desc||'').slice(0,70))}</span><br><span class="meta">${fd(j.date)}${j.mech?' · '+esc(j.mech):j.assign?' → '+esc(j.assign):''}</span></span>${j.prio==='Acil'?urgent():`<span class="tag ${stc(j.status)}">${esc(tv(j.status))}</span>`}</div>`;
 const R={
@@ -606,7 +691,7 @@ personal(){if(!ui.year){const n=new Date();ui.year=n.getMonth()===11&&n.getDate(
   return `<button type="button" class="mc ${w===0||w===6?'we':''} ${H[d]?'hol':''} ${d===t?'tod':''}" data-act="dayAbs" data-id="${d}"><span class="dn">${+d.slice(8)}</span>${H[d]?`<span class="hn">${esc(H[d])}</span>`:''}${who.slice(0,4).map(x=>`<span class="ab">${aic(x.c)}<b class="nl">${esc(shortN(x.p.name))}</b><b class="ns">${esc(inits(x.p.name))}</b></span>`).join('')}${who.length>4?`<span class="ab">+${who.length-4}</span>`:''}</button>`}));
  const rg=absRanges(ppl,y,m);
  const hl=Object.entries(H).sort();
- return `<div class="bar"><h2>${L('Personel & izin','Personal & Urlaub')}</h2><button class="p" data-act="newAbs">${L('+ İzin / hastalık gir','+ Abwesenheit eintragen')}</button><button data-act="newPerson">${L('+ Kişi','+ Person')}</button></div>
+ return `<div class="bar"><h2>${L('Personel & izin','Personal & Urlaub')}</h2><button class="p" data-act="newAbs">${L('+ İzin / hastalık gir','+ Abwesenheit eintragen')}</button><button data-act="newPerson">${L('+ Kişi','+ Person')}</button><a class="btnlink" href="#pfb">${L('Yeni çalışan formu','Personalfragebogen')}</a></div>
  <div class="mhead"><button type="button" class="sm" data-act="mPrev" aria-label="‹">‹</button><b>${MN[m]} ${y}</b><button type="button" class="sm" data-act="mNext" aria-label="›">›</button></div>
  <div class="legend">${ACODES.map(c=>`<span>${aic(c)} ${esc(acl(c))}</span>`).join('')}<span><i class="hsw"></i>${L('Resmi tatil','Feiertag')}</span></div>
  <div class="mcal">${WD.map(w=>`<div class="wd">${w}</div>`).join('')}${cells.join('')}</div>
@@ -618,6 +703,19 @@ personal(){if(!ui.year){const n=new Date();ui.year=n.getMonth()===11&&n.getDate(
  <h3 class="grp">${L(`Saarland resmi tatilleri ${y}`,`Feiertage Saarland ${y}`)}</h3>
  <div class="card" style="padding:4px 16px">${hl.map(([d,n])=>`<div class="li" style="cursor:default"><span><b>${esc(n)}</b></span><span class="meta" style="white-space:nowrap">${new Date(d+'T12:00').toLocaleDateString(LANG==='de'?'de-DE':'tr-TR',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}</span></div>`).join('')}</div>
  <p class="meta">${L('Sadece iş günleri sayılır (hafta sonu ve resmi tatiller hariç). Bu sayfayı sadece ofis görür.','Gezählt werden nur Arbeitstage (ohne Wochenende und Feiertage). Diese Seite sieht nur das Büro.')}</p>`},
+pfb(){if(!isB())return '';return `<div class="bar"><h2>${L('Personel formu (DATEV)','Personalfragebogen (DATEV)')}</h2></div>
+ <p class="meta">${L('Yeni çalışan için doldurun. Gönderince bilgiler e-postayla gider: ','Für neue Mitarbeiter ausfüllen. Beim Absenden gehen die Angaben per E-Mail an: ')}<b>${PFB_TO.join(', ')}</b>. ${L('Hassas bilgiler (vergi no., sigorta no., IBAN) uygulamada saklanmaz.','Sensible Daten (Steuer-ID, Versicherungsnummer, IBAN) werden nicht in der App gespeichert.')}</p>
+ <form id="pfbf" class="pfb" data-lg="${LANG}" novalidate autocomplete="off">
+ ${PFB.map(([id,tr,de,fl],i)=>`<details class="card pfs" ${i<4?'open':''}><summary>${L(tr,de)}</summary><div class="fields">${fl.map(pfbField).join('')}</div></details>`).join('')}
+ <details class="card pfs" open><summary>${L('Uygulamaya ekle','In der App anlegen')}</summary><div class="fields">
+  <label class="f wide chk"><input type="checkbox" name="mkPerson" checked> ${L('İzin listesine ekle (sadece ad + izin hakkı)','In Urlaubsliste aufnehmen (nur Name + Urlaubsanspruch)')}</label>
+  <label class="f wide chk"><input type="checkbox" name="mkDriver" checked> ${L('Şoför olarak ekle','Als Fahrer anlegen')}</label>
+  <label class="f"><span>${L('Kısa ad (uygulamada)','Rufname (in der App)')}</span><input name="rufname"></label><label class="f"><span>Spedition</span><input name="dSped" list="sps2"><datalist id="sps2">${['Schenker','Hellmann','Post','Müller','Dachser'].map(x=>`<option value="${x}">`).join('')}</datalist></label>
+  <label class="f"><span>${L('Tur','Tour / PSS')}</span><input name="dTour"></label><label class="f"><span>${L('Araç','Fahrzeug')}</span><select name="dVeh"><option value="">—</option>${S.vehicles.slice().sort((a,b)=>a.plate.localeCompare(b.plate)).map(v=>`<option value="${v.id}">${esc(v.plate)}${drvOf(v.id).length?'':' — '+L('boşta','frei')}</option>`).join('')}</select></label>
+  <label class="f"><span>${L('Telefon','Telefon')}</span><input name="dTel" type="tel"></label></div></details>
+ <div id="pfbmsg"></div>
+ <button class="p" id="pfbsend" style="width:100%;min-height:54px;font-size:17px">${L('Kontrol et ve gönder','Prüfen und absenden')}</button>
+ </form>`},
 bestell(){const to=toOrder().sort((a,b)=>(b.j.prio==='Acil')-(a.j.prio==='Acil')||(a.j.date||'').localeCompare(b.j.date||''));
  const done=S.jobs.flatMap(j=>(j.needed||[]).map((n,i)=>({j,n,i}))).filter(x=>x.n.ordered).sort((a,b)=>(b.n.orderedAt||'').localeCompare(a.n.orderedAt||'')).slice(0,30);
  const lw=S.parts.filter(low);
